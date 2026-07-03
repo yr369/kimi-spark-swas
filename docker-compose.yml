@@ -1,0 +1,86 @@
+# SWAS mk-4 — Docker Compose
+# OCI Free Tier: ARM64 (linux/arm64), 4 OCPU, ~22GB RAM
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-swas_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme123}
+      POSTGRES_DB: ${POSTGRES_DB:-swas_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-swas_user} -d ${POSTGRES_DB:-swas_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swas_internal
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - swas_internal
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-swas_user}:${POSTGRES_PASSWORD:-changeme123}@postgres:5432/${POSTGRES_DB:-swas_db}
+      REDIS_URL: redis://redis:6379/0
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_API_KEY_2: ${GEMINI_API_KEY_2:-}
+      GEMINI_API_KEY_3: ${GEMINI_API_KEY_3:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost,http://localhost:5173}
+      RESEARCH_HEADER_NAME: ${RESEARCH_HEADER_NAME:-}
+      RESEARCH_HEADER_VALUE: ${RESEARCH_HEADER_VALUE:-}
+      DENYLIST_DOMAINS: ${DENYLIST_DOMAINS:-}
+      FP_FILTER_STRICT_MODE: ${FP_FILTER_STRICT_MODE:-false}
+      NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+    volumes:
+      - backend_scan_data:/data/scans
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - swas_internal
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    networks:
+      - swas_internal
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - swas_internal
+
+networks:
+  swas_internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  backend_scan_data:
+  caddy_data:
+  caddy_config:

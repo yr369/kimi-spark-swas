@@ -1,0 +1,97 @@
+/* SWAS mk-4 — Global Styles & Design Tokens */
+
+:root {
+  /* === SURFACES === */
+  --bg-canvas:         #14171C;
+  --bg-surface:        #1C2128;
+  --bg-surface-raised: #242A33;
+  --border:            #2D333D;
+  --border-strong:     #3D4654;
+
+  /* === TEXT === */
+  --text-primary:   #E6E8EB;
+  --text-secondary: #A8B0BB;
+  --text-muted:     #6E7681;
+
+  /* === ACCENT (use sparingly) === */
+  --accent:     #4FD1C5;
+  --accent-dim: #2A4A47;
+  --on-accent:  #0A1F1D;
+
+  /* === SEVERITY (the primary data dimension) === */
+  --sev-critical:    #F85149;
+  --sev-critical-bg: #3D1F1D;
+  --sev-high:        #DB6D28;
+  --sev-high-bg:     #3D2A1A;
+  --sev-medium:      #D4A72C;
+  --sev-medium-bg:   #3A321A;
+  --sev-low:         #58A6FF;
+  --sev-low-bg:      #1A2A3D;
+  --sev-info:        #6E7681;
+  --sev-info-bg:     #2A2D33;
+  --sev-unknown:     #6E7681;
+  --sev-unknown-bg:  #2A2D33;
+
+  /* === STATUS === */
+  --status-success: #3FB950;
+  --status-fail:    #F85149;
+  --status-pending: #6E7681;
+
+  /* === PIPELINE PHASE COLORS === */
+  --phase-completed:   #3FB950;
+  --phase-in-progress: #4FD1C5;
+  --phase-failed:      #F85149;
+  --phase-attention:   #DB6D28;
+  --phase-pending:     #3D4654;
+  --phase-not-started: transparent;
+
+  /* === SHAPE === */
+  --radius:    6px;
+  --radius-lg: 10px;
+
+  /* === TYPOGRAPHY === */
+  --font-ui:   "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-ui);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code, .mono {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
